@@ -1,0 +1,55 @@
+services:
+  db:
+    image: postgres:18
+    container_name: postgres_fila
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: "9626"
+      POSTGRES_DB: filaEstrutura
+    ports:
+      - "5433:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql
+    networks:
+      - rede_sistema
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d filaEstrutura"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # --- CONTAINER DO BACKEND (FASTAPI) ---
+  backend:
+    build: ./backend
+    image: backend_fila
+    container_name: fastapi_backend
+    restart: always
+    ports:
+      - "7000:7000"
+    environment:
+      - DATABASE_URL=postgresql://postgres:9626@db:5432/filaEstrutura
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - rede_sistema
+
+  frontend:
+    build: ./frontend
+    image: frontend_fila
+    container_name: painel_frontend
+    restart: always
+    ports:
+      - "80:80"
+    depends_on:
+      - backend
+    networks:
+      - rede_sistema
+
+volumes:
+  postgres_data:
+
+networks:
+  rede_sistema:
+    driver: bridge
