@@ -3,20 +3,13 @@ SISTEMAS INTELIGENTE DE ZELADORIA URBANA
 
 ## Comandos
 
-Criar o ambiente Venv <br>
-```python -m venv venv```
+subir o docker-compose
+docker-compose up --build -d
 
-Ativar o ambiente venv <br>
-```.\venv\Scripts\activate```
 
-Instalar a extenção do uvicorn <br>
-```pip install fastapi uvicorn pydantic```
+docker-compose down
 
-Criar as dependencias no requeriments <br>
-```pip freeze > requirements.txt```
 
-Instalar os arquivos do requeriments <br>
-```pip install -r requirements.txt```
 
-Executar o projeto FAST API <br>
-```uvicorn main:app --reload```
+ver o banco
+docker exec -it postgres_fila psql -U postgres -d filaEstrutura -c "SELECT * FROM historicoatendimento ORDER BY data DESC;"
